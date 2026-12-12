@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raptee.HV — QA Intern Technical Assessment</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --muted: #64748B;
+      --accent: #047857;
+      --accent-hover: #065F46;
+      --accent-soft: #ECFDF5;
+      --accent-border: #A7F3D0;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #991B1B;
+      --mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Corporate Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      width: 100%;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .candidate-inputs {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 520px;
+    }
+    .candidate-inputs input {
+      height: 31px;
+      padding: 4px 9px;
+      font-size: 12.5px;
+      min-width: 0;
+      flex: 1 1 120px;
+    }
+    .candidate-inputs input#candidate-roll {
+      flex: 0.75 1 90px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .progress-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    #autosave-status {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .timer-pill {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .timer-pill.low {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .timer-pill.expired {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    /* 3-Section Stepper Bar */
+    .stepper-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .stepper-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .step-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-btn:hover { color: var(--text); }
+    .step-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .step-btn.active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .candidate-badge {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Main Workspace */
+    .main-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .section-panel {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .section-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px;
+    }
+    .scroll-section {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 6px 0;
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(4, 120, 87, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    code, pre {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    code {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre.doc-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      margin: 6px 0 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Section 1: MCQs */
+    .mcq-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .mcq-sidebar {
+      position: sticky;
+      top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .nav-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .q-pill {
+      height: 32px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .q-pill.answered {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .cat-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 16px 0 10px 0;
+    }
+    .mcq-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .mcq-q-title {
+      font-weight: 600;
+      margin: 0 0 10px 0;
+      color: var(--text);
+    }
+    .mcq-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      background: var(--bg);
+      font-weight: 400;
+    }
+    .mcq-option:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .mcq-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .mcq-option input[type="radio"] {
+      width: auto;
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    /* Section 2: 45% / 55% Split Screen */
+    .sec2-split {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .sec2-left {
+      flex: 0 0 45%;
+      width: 45%;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .sec2-right {
+      flex: 1 1 55%;
+      width: 55%;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .sel-table td {
+      padding: 5px 6px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .sel-table td:first-child { width: 42%; white-space: nowrap; }
+
+    /* Editor & Console */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .editor-shell {
+      display: flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg);
+      overflow: hidden;
+      height: clamp(290px, 46vh, 430px);
+    }
+    .line-numbers {
+      width: 44px;
+      padding: 10px 7px;
+      background: var(--surface-alt);
+      border-right: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+    }
+    .editor-stage { position: relative; flex: 1; overflow: hidden; background: var(--bg); }
+    .editor-highlight,
+    #code-editor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      letter-spacing: 0;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      box-sizing: border-box;
+    }
+    .editor-highlight { pointer-events: none; color: var(--text); background: transparent; z-index: 1; }
+    #code-editor {
+      z-index: 2;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--text);
+      resize: none;
+    }
+    #code-editor::selection { background: rgba(4, 120, 87, 0.18); color: transparent; }
+    #code-editor:focus { box-shadow: none; outline: none; }
+
+    .tok-kw { color: #1D4ED8; font-weight: 600; }
+    .tok-str { color: #047857; }
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-num { color: #B45309; }
+
+    .console-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+      height: clamp(160px, 24vh, 230px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Banners & Spinner */
+    .hidden { display: none !important; }
+    .banner-success {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #064E3B;
+    }
+    .banner-error {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+    .spinner-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    /* Proctoring Overlays */
+    .proctor-blurred {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+    .proctor-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .proctor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .entry-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      max-width: 780px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .entry-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+    .entry-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .entry-logo {
+      height: 28px;
+      width: auto;
+      opacity: 0.92;
+      display: block;
+    }
+    .entry-header-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      border-left: 1px solid #E2E8F0;
+      padding-left: 12px;
+    }
+    .entry-body {
+      padding: 22px 24px 24px 24px;
+      position: relative;
+      z-index: 2;
+    }
+    .entry-title {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .entry-meta {
+      margin: 0 0 16px 0;
+      font-size: 13px;
+      color: #475569;
+      font-weight: 500;
+    }
+    .policy-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .policy-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .policy-list {
+      margin: 0 0 0 18px;
+      padding: 0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+    .policy-list li {
+      margin-bottom: 6px;
+    }
+    .policy-list li:last-child {
+      margin-bottom: 0;
+    }
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 14px 0 16px 0;
+      font-size: 12.5px;
+      color: #0F172A;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .agree-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: #0F766E;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .btn-teal {
+      background: #0F766E;
+      border-color: #0F766E;
+      color: #FFFFFF;
+    }
+    .btn-teal:hover:not(:disabled) {
+      background: #0D645D;
+      border-color: #0D645D;
+    }
+    .entry-watermark {
+      position: absolute;
+      right: 20px;
+      bottom: 16px;
+      height: 44px;
+      width: auto;
+      opacity: 0.04;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+    .proctor-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .proctor-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .proctor-badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+    .proctor-badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    @media (max-width: 1080px) {
+      .topbar { flex-wrap: wrap; }
+      .candidate-inputs { order: 3; max-width: 100%; flex: 1 1 100%; }
+      #autosave-status { display: none; }
+    }
+    @media (max-width: 960px) {
+      .mcq-layout { grid-template-columns: 1fr; }
+      .mcq-sidebar { position: static; }
+      .sec2-split { flex-direction: column; overflow: visible; }
+      .sec2-left, .sec2-right { width: 100%; flex: none; border-right: none; border-bottom: 1px solid var(--border); overflow: visible; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">RAPTEE.HV</span>
+      <h1>QA Intern Assessment</h1>
+    </div>
+
+    <div class="candidate-inputs">
+      <input type="text" id="candidate-name" placeholder="Full Name *" maxlength="120" aria-label="Full Name" />
+      <input type="email" id="candidate-email" placeholder="Email Address *" maxlength="160" aria-label="Email Address" />
+      <input type="text" id="candidate-roll" placeholder="Roll No *" maxlength="60" aria-label="Roll Number" />
+    </div>
+
+    <div class="topbar-right">
+      <span id="progress-indicator" class="progress-pill">Section 1/3 &bull; MCQs 0/20</span>
+      <span id="autosave-status">Auto-save active</span>
+      <div id="exam-timer" class="timer-pill" title="Remaining assessment time">
+        <span>TIME LEFT</span>
+        <span id="timer-display">45:00</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-bar" role="tablist" aria-label="Assessment Sections">
+    <div class="stepper-tabs">
+      <button id="nav-sec-1" class="step-btn active" data-sec="sec-1" type="button">
+        <span class="step-num">1</span> Technical MCQs (20)
+      </button>
+      <button id="nav-sec-2" class="step-btn" data-sec="sec-2" type="button">
+        <span class="step-num">2</span> Hands-On Automation
+      </button>
+      <button id="nav-sec-3" class="step-btn" data-sec="sec-3" type="button">
+        <span class="step-num">3</span> Practical QA &amp; Submit
+      </button>
+    </div>
+    <div id="candidate-badge" class="candidate-badge">Candidate: Not entered</div>
+  </nav>
+
+  <main class="main-shell">
+    <!-- SECTION 1: 20 Technical MCQs -->
+    <section id="sec-1" class="section-panel active scroll-section">
+      <div class="container">
+        <div class="mcq-layout">
+          <aside class="mcq-sidebar">
+            <h3 style="margin:0 0 4px 0;">Question Navigator</h3>
+            <div id="mcq-counter" class="muted">0 of 20 answered</div>
+            <div id="mcq-pills" class="nav-pills-grid"></div>
+            <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+              <button id="go-sec-2-btn" type="button" class="btn btn-primary" style="width:100%;">Next: Hands-On Coding &rarr;</button>
+            </div>
+          </aside>
+          <div id="mcq-container">
+            <div class="card"><span class="muted">Loading assessment questions...</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 45% / 55% Split-Screen Automation Task -->
+    <section id="sec-2" class="section-panel">
+      <div class="sec2-split">
+        <!-- Left Pane (45%): Problem Statement + Live Sandbox Target + Quick Reference -->
+        <aside class="sec2-left">
+          <div id="problem-card" class="card">
+            <h2>Hands-On Task: T30 Booking &amp; Telemetry Automation</h2>
+            <p style="margin:0 0 8px 0; color:var(--text-secondary);">
+              Automate the <strong>T30 Test Ride Booking</strong> workflow below and validate its backend API in <code>test_assessment.py</code>.
+            </p>
+            <ul style="margin:0 0 0 18px; padding:0; color:var(--text-secondary); font-size:12.5px;">
+              <li>Navigate to Section 2 (<code>#nav-sec-2</code>) in Playwright and test both valid booking and missing-city validation.</li>
+              <li>Use explicit waits (e.g., <code>expect(locator).to_be_visible()</code>); avoid <code>time.sleep()</code>.</li>
+              <li>Validate vehicle telemetry via <code>GET /api/v1/telemetry/RPT30IND2026001</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:4px;">Live Sandbox: Book a T30 Test Ride</h3>
+            <p class="muted" style="margin:0 0 12px 0;">Try the form below manually to inspect behavior before automating it.</p>
+
+            <form id="test-ride-form" novalidate>
+              <div style="margin-bottom:11px;">
+                <label for="rider-name">Full Name</label>
+                <input type="text" id="rider-name" placeholder="Enter your full name" maxlength="120" required />
+              </div>
+
+              <div style="margin-bottom:11px;">
+                <label for="rider-phone">10-Digit Mobile Number</label>
+                <input type="tel" id="rider-phone" maxlength="10" placeholder="Enter 10-digit mobile number" required />
+                <div id="phone-loading" class="spinner-row hidden">
+                  <div class="spinner"></div>
+                  <span>Checking slot availability...</span>
+                </div>
+              </div>
+
+              <div id="progressive-section" class="hidden" style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+                <div class="grid-2" style="margin-bottom:12px;">
+                  <div>
+                    <label for="city-select">Preferred City</label>
+                    <select id="city-select">
+                      <option value="">-- Select City --</option>
+                      <option value="Chennai">Chennai</option>
+                      <option value="Bengaluru">Bengaluru</option>
+                      <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ride-mode">Riding Mode</label>
+                    <select id="ride-mode">
+                      <option value="Comfort">Comfort</option>
+                      <option value="Power">Power</option>
+                      <option value="Sprint">Sprint</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" id="submit-btn" class="btn btn-primary" style="width:100%;">Confirm Test Ride Booking</button>
+              </div>
+            </form>
+
+            <div id="form-error-banner" class="banner-error hidden"></div>
+            <div id="booking-banner" class="banner-success hidden">
+              <div id="booking-banner-msg" style="font-weight:600;"></div>
+              <div style="margin-top:4px; font-size:12.5px;">
+                Booking ID: <strong id="booking-ref" style="font-family:var(--mono);"></strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="quick-ref-card" class="card">
+            <h3>Quick Reference Card</h3>
+            <div class="muted" style="margin-bottom:6px;">
+              Browser URL: <code id="browser-origin-label"></code> &bull; Server Runner: <code id="runner-origin-label">__SERVER_LOCAL_BASE_URL__</code>
+            </div>
+            <table class="sel-table">
+              <tr><td><code>#nav-sec-2</code></td><td>Opens Section 2 (UI Target tab)</td></tr>
+              <tr><td><code>#rider-name</code></td><td>Rider Name input</td></tr>
+              <tr><td><code>#rider-phone</code></td><td>10-digit phone (reveals next fields after 500ms)</td></tr>
+              <tr><td><code>#progressive-section</code></td><td>Progressive container (use explicit wait)</td></tr>
+              <tr><td><code>#city-select</code></td><td>Chennai, Bengaluru, Hyderabad</td></tr>
+              <tr><td><code>#ride-mode</code></td><td>Comfort, Power, Sprint</td></tr>
+              <tr><td><code>#submit-btn</code></td><td>Confirm Test Ride Booking button</td></tr>
+              <tr><td><code>#booking-banner</code></td><td>Confirmation banner &amp; <code>#booking-ref</code></td></tr>
+            </table>
+            <label style="margin-top:10px;">API Endpoints</label>
+            <pre class="doc-block">GET /api/v1/telemetry/RPT30IND2026001
+-> 200 OK: {"vin": "RPT30IND2026001", "soc": 82, "mode": "Sprint", ...}
+
+GET /api/v1/bookings/&lt;booking_id&gt;
+-> 200 OK: Returns booking persisted from UI form</pre>
+          </div>
+        </aside>
+
+        <!-- Right Pane (55%): Code Editor + pytest Console -->
+        <div class="sec2-right">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <strong style="font-family:var(--mono); font-size:13px;">test_assessment.py</strong>
+              <span class="muted">Python + pytest + Playwright + requests</span>
+            </div>
+            <div class="toolbar-group">
+              <button id="reset-session-btn" type="button" class="btn">Reset Test Data</button>
+              <button id="restore-template-btn" type="button" class="btn btn-danger">Restore Starter Code</button>
+              <button id="run-pytest-btn" type="button" class="btn btn-primary">Run pytest Console</button>
+            </div>
+          </div>
+
+          <div class="editor-shell">
+            <div id="line-numbers" class="line-numbers">1</div>
+            <div class="editor-stage">
+              <pre id="editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
+              <textarea id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:5px; font-size:12px;" class="muted">
+            <span>Tip: <strong>Tab</strong> inserts 4 spaces &bull; <strong>Ctrl+Enter</strong> runs pytest</span>
+            <span id="cursor-pos">Line 1, Col 1</span>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <label style="margin:0;">Raw <code>pytest</code> Console Output (<code>pytest -v --tb=short</code>)</label>
+              <span id="run-meta" class="muted">Not run yet</span>
+            </div>
+            <div id="pytest-console" class="console-box">Click "Run pytest Console" to execute test_assessment.py on the server...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Practical QA Scenario & Final Submit -->
+    <section id="sec-3" class="section-panel scroll-section">
+      <div class="container">
+        <div id="sec3-q1-card" class="card">
+          <h2>Question 1 — Test Case Design (Emergency Contacts Limit)</h2>
+          <p class="muted" style="margin:0 0 12px 0;">
+            Write <strong>3 test cases</strong> (Positive, Boundary, Negative) for a Raptee.HV EV companion mobile app feature that limits Emergency Contacts to a <strong>maximum of 3 numbers</strong>.
+          </p>
+          <div class="grid-3">
+            <div>
+              <label for="tc-positive">1. Positive Test Case</label>
+              <textarea id="tc-positive" rows="6" maxlength="4000" placeholder="Preconditions, Steps, Test Data, Expected Result..."></textarea>
+            </div>
+            <div>
+              <label for="tc-boundary">2. Boundary Test Case</label>
+              <textarea id="tc-boundary" rows="6" maxlength="4000" placeholder="Testing exact limit (e.g., 3 vs 4 contacts), Steps, Expected Result..."></textarea>
+            </div>
+            <div>
+              <label for="tc-negative">3. Negative Test Case</label>
+              <textarea id="tc-negative" rows="6" maxlength="4000" placeholder="Duplicate/invalid number or exceeding max limit, Expected Result..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec3-q2-card" class="card">
+          <h2>Question 2 — Structured Defect Report</h2>
+          <p class="muted" style="margin:0 0 12px 0;">
+            Write <strong>1 structured bug report</strong> for the defect you observed while testing Section 2's booking form.
+          </p>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div>
+              <label for="bug-title">Title</label>
+              <input type="text" id="bug-title" maxlength="300" placeholder="Concise summary of the defect" />
+            </div>
+            <div>
+              <label for="bug-severity">Severity</label>
+              <select id="bug-severity">
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="bug-steps">Steps to Reproduce</label>
+              <textarea id="bug-steps" rows="5" maxlength="4000" placeholder="1. Open Section 2...&#10;2. Enter...&#10;3. Click..."></textarea>
+            </div>
+            <div>
+              <label for="bug-expected">Expected Result</label>
+              <textarea id="bug-expected" rows="5" maxlength="2000" placeholder="What should happen..."></textarea>
+            </div>
+            <div>
+              <label for="bug-actual">Actual Result</label>
+              <textarea id="bug-actual" rows="5" maxlength="2000" placeholder="What actually happened..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec3-submit-card" class="card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+            <div>
+              <h3 style="margin:0 0 2px 0;">Final Assessment Submission</h3>
+              <span class="muted">Ensure Candidate Name, Email, and Roll Number are filled in the top bar before submitting.</span>
+            </div>
+            <button id="final-submit-btn" type="button" class="btn btn-primary" style="padding:10px 22px; font-size:13.5px;">Submit Assessment</button>
+          </div>
+          <div id="submit-error-banner" class="banner-error hidden"></div>
+          <div id="submit-confirm-inline" class="hidden" style="margin-top:12px; padding:12px; border:1px solid var(--border-strong); border-radius:6px; background:var(--bg); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <span style="font-weight:600; color:var(--text);">Confirm final submission? Your MCQs, code, console log, and Section 3 answers will be recorded.</span>
+            <div style="display:flex; gap:8px;">
+              <button id="cancel-submit-btn" type="button" class="btn">Cancel</button>
+              <button id="confirm-submit-btn" type="button" class="btn btn-primary">Confirm &amp; Submit</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="submit-confirmation" class="card hidden" style="border-color:var(--accent-border); background:var(--accent-soft);">
+          <h2 style="color:var(--accent);">Assessment Submitted</h2>
+          <p id="submit-confirmation-msg" style="margin:0; color:#064E3B;"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pre-Exam Fullscreen Proctoring Entry Overlay (Hidden for headless automation) -->
+  <div id="proctor-entry-overlay" class="proctor-overlay hidden" role="dialog" aria-modal="true">
+    <div class="entry-card">
+      <div class="entry-topbar">
+        <div class="entry-brand">
+          <img id="entry-logo-img" class="entry-logo" src="/static/raptee_logo.png" alt="Raptee.HV" />
+          <svg id="entry-logo-svg" class="entry-logo hidden" viewBox="0 0 210 40" xmlns="http://www.w3.org/2000/svg" aria-label="Raptee.HV">
+            <polygon points="8,8 28,8 20,20 32,32 20,32 12,22 12,32 6,32" fill="#0F172A"/>
+            <rect x="40" y="7" width="2.5" height="26" fill="#0F766E"/>
+            <text x="52" y="26" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1.5" fill="#0F172A">RAPTEE HV</text>
+          </svg>
+          <span class="entry-header-sub">Campus Recruitment Assessment | QA Automation Intern</span>
+        </div>
+      </div>
+
+      <div class="entry-body">
+        <h2 class="entry-title">Raptee.HV — QA Automation Intern Technical Assessment</h2>
+        <p class="entry-meta">Duration: <strong>45 Minutes</strong> &nbsp;|&nbsp; Format: <strong>20 Technical MCQs + 1 Practical Automation Task + 1 QA Defect Report</strong></p>
+
+        <div class="policy-box">
+          <h3>Assessment Guidelines &amp; Integrity Policy</h3>
+          <ol class="policy-list">
+            <li><strong>Environment &amp; Tools:</strong> All coding and execution run inside the portal's built-in Python <code>pytest</code> environment. Do not open external browser tabs, search engines, AI tools, or local IDEs during the test.</li>
+            <li><strong>Fullscreen Requirement:</strong> Clicking "Agree, Enter Fullscreen &amp; Start Assessment" switches your browser into mandatory fullscreen mode. Do not press <code>Esc</code> or exit fullscreen until you submit.</li>
+            <li><strong>Strict Tab-Switch &amp; Window-Focus Policy:</strong> Switching browser tabs, minimizing the window, or using <code>Alt+Tab</code> triggers an immediate proctoring warning and logs a timestamped violation to the evaluator console.</li>
+            <li><strong>Automatic Lockout &amp; Submission Consequence:</strong> Reaching <strong>3 proctoring violations</strong> automatically locks your test editor, terminates the session, and submits your current responses immediately with a <code>PROCTORING_AUTO_LOCK</code> flag for evaluator review.</li>
+            <li><strong>Auto-Save Protection:</strong> Your MCQ selections and Python code auto-save locally every 5 seconds in case of accidental page refresh.</li>
+          </ol>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="entry-name">Full Name *</label>
+            <input type="text" id="entry-name" placeholder="Enter your full name" maxlength="120" />
+          </div>
+          <div>
+            <label for="entry-email">College Email Address *</label>
+            <input type="email" id="entry-email" placeholder="you@college.edu" maxlength="160" />
+          </div>
+          <div>
+            <label for="entry-roll">Roll Number / Student ID *</label>
+            <input type="text" id="entry-roll" placeholder="e.g., 2026CS042" maxlength="60" />
+          </div>
+        </div>
+
+        <label class="agree-row" for="entry-agree-checkbox">
+          <input type="checkbox" id="entry-agree-checkbox" />
+          <span>I have read the Assessment Guidelines and understand that leaving this tab or exiting fullscreen 3 times will automatically lock and submit my test.</span>
+        </label>
+
+        <div id="entry-error" class="banner-error hidden" style="margin-top:0; margin-bottom:12px;"></div>
+        <button id="start-proctored-btn" type="button" class="btn btn-teal" style="width:100%; padding:11px 16px; font-size:13.5px;" disabled>
+          Agree, Enter Fullscreen &amp; Start Assessment
+        </button>
+      </div>
+
+      <img id="entry-watermark-img" class="entry-watermark" src="/static/raptee_logo.png" alt="" aria-hidden="true" />
+      <svg id="entry-watermark-svg" class="entry-watermark hidden" viewBox="0 0 210 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="8,8 28,8 20,20 32,32 20,32 12,22 12,32 6,32" fill="#0F172A"/>
+        <rect x="40" y="7" width="2.5" height="26" fill="#0F766E"/>
+        <text x="52" y="26" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1.5" fill="#0F172A">RAPTEE HV</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Tab-Switch / Fullscreen Exit Warning Modal -->
+  <div id="proctor-warning-modal" class="proctor-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="proctor-card">
+      <span class="proctor-badge proctor-badge-warn">Proctoring Violation</span>
+      <h2>Assessment Interrupted</h2>
+      <p id="proctor-warning-text" style="margin:0 0 16px 0; color:var(--text-secondary);"></p>
+      <button id="return-fullscreen-btn" type="button" class="btn btn-teal" style="width:100%; padding:10px 16px;">
+        Return to Fullscreen &amp; Resume
+      </button>
+    </div>
+  </div>
+
+  <!-- 3rd Violation Auto-Lockout Modal -->
+  <div id="proctor-locked-modal" class="proctor-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="proctor-card">
+      <span class="proctor-badge proctor-badge-danger">PROCTORING_AUTO_LOCK</span>
+      <h2>Assessment Locked</h2>
+      <p style="margin:0 0 12px 0; color:var(--danger-text); font-weight:600;">
+        Assessment Locked (3 of 3 Violations): Your session has been automatically terminated and submitted due to repeated tab switching / fullscreen exit.
+      </p>
+      <p id="proctor-locked-subid" class="muted" style="margin:0;"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CURRENT_ORIGIN = window.location.origin;
+      const RAW_SERVER_BASE = "__SERVER_LOCAL_BASE_URL__";
+      const FALLBACK_PORT = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
+      const SERVER_LOCAL_BASE_URL = RAW_SERVER_BASE.startsWith("__")
+        ? `${window.location.protocol}//127.0.0.1:${FALLBACK_PORT}`
+        : RAW_SERVER_BASE;
+
+      document.getElementById("browser-origin-label").textContent = CURRENT_ORIGIN;
+      document.getElementById("runner-origin-label").textContent = SERVER_LOCAL_BASE_URL;
+
+      const STARTER_CODE = `import pytest
+import requests
+import urllib3
+from playwright.sync_api import sync_playwright, expect
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+BASE_URL = "${SERVER_LOCAL_BASE_URL}"  # Runs on server host; do not change BASE_URL
+
+# Pre-configured requests session (handles local self-signed HTTPS certificates)
+session = requests.Session()
+session.verify = False
+
+
+# 1. API Automation Task
+def test_api_vehicle_telemetry():
+    # TODO: Send GET to f"{BASE_URL}/api/v1/telemetry/RPT30IND2026001"
+    # Assert status_code == 200, vin == "RPT30IND2026001", and 0 <= soc <= 100
+    pass
+
+
+# 2. UI Automation Happy Path
+def test_ui_valid_test_ride_booking():
+    # TODO: Open BASE_URL, click "#nav-sec-2", fill "#rider-name" and 10-digit "#rider-phone"
+    # Wait explicitly for "#progressive-section" (no time.sleep), select city & mode,
+    # click "#submit-btn", and assert "#booking-banner" shows confirmation
+    pass
+
+
+# 3. UI Negative / Validation Test
+def test_ui_missing_city_validation():
+    # TODO: Leave "#city-select" unselected ("") and submit the form
+    # Assert/verify whether missing city is blocked or triggers an unexpected confirmation
+    pass
+`;
+
+      const STORAGE_KEY = "raptee_hv_intern_assessment_v1";
+
+      // Canonical Route Locking
+      function enforceCanonicalRoute() {
+        if (window.location.pathname !== "/" || window.location.search !== "" || window.location.hash !== "") {
+          history.replaceState(null, "", "/");
+        }
+      }
+      enforceCanonicalRoute();
+      window.addEventListener("hashchange", enforceCanonicalRoute);
+      window.addEventListener("popstate", enforceCanonicalRoute);
+
+      // Disable right-click and casual DevTools shortcuts (keeps Playwright/Selenium intact)
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+      document.addEventListener("keydown", (e) => {
+        const key = (e.key || "").toUpperCase();
+        const mod = e.ctrlKey || e.metaKey;
+        if (
+          e.key === "F12" ||
+          (mod && e.shiftKey && (key === "I" || key === "J" || key === "C")) ||
+          (mod && key === "U")
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      function getOrCreateSessionId() {
+        let sid = localStorage.getItem("raptee_qa_session_id");
+        if (!sid) {
+          sid = "sess-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+          localStorage.setItem("raptee_qa_session_id", sid);
+        }
+        return sid;
+      }
+      const SESSION_ID = getOrCreateSessionId();
+
+      // Silent integrity & proctoring telemetry (never shown to candidates)
+      const IS_AUTOMATION = navigator.webdriver === true;
+      const telemetryState = {
+        tab_switches: 0,
+        dom_tamper_attempts: 0,
+        auto_submitted_violation: false,
+        violation_events: [],
+        large_pastes: [],
+        started_at: new Date().toISOString()
+      };
+      let examStarted = IS_AUTOMATION;
+      let assessmentLocked = false;
+      let autoSubmittedRef = "";
+      let isRequestingFullscreen = false;
+      let isManualSubmitting = false;
+      let lastViolationAt = 0;
+
+      function setWorkspaceBlurred(blurred) {
+        [".topbar", ".stepper-bar", ".main-shell"].forEach((sel) => {
+          const el = document.querySelector(sel);
+          if (el) el.classList.toggle("proctor-blurred", blurred);
+        });
+      }
+
+      function lockAssessmentInputs() {
+        document.querySelectorAll(".topbar input, .stepper-bar button, .main-shell input, .main-shell textarea, .main-shell select, .main-shell button").forEach((el) => {
+          el.disabled = true;
+        });
+      }
+
+      function attachPasteTracker(el, fieldName) {
+        if (!el) return;
+        el.addEventListener("paste", (e) => {
+          const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+          if (text.length > 150) {
+            telemetryState.large_pastes.push({
+              field: fieldName,
+              length: text.length,
+              at: new Date().toISOString()
+            });
+            saveState();
+          }
+        });
+      }
+
+      // Elements
+      const stepButtons = document.querySelectorAll(".step-btn");
+      const sectionPanels = document.querySelectorAll(".section-panel");
+      const codeEditor = document.getElementById("code-editor");
+      const editorHighlight = document.getElementById("editor-highlight");
+      const lineNumbers = document.getElementById("line-numbers");
+      const cursorPos = document.getElementById("cursor-pos");
+      const pytestConsole = document.getElementById("pytest-console");
+      const runMeta = document.getElementById("run-meta");
+      const autosaveStatus = document.getElementById("autosave-status");
+      const progressIndicator = document.getElementById("progress-indicator");
+      const candidateBadge = document.getElementById("candidate-badge");
+
+      const fieldIds = [
+        "candidate-name", "candidate-email", "candidate-roll",
+        "tc-positive", "tc-boundary", "tc-negative",
+        "bug-title", "bug-severity", "bug-steps", "bug-expected", "bug-actual"
+      ];
+
+      let activeSectionIndex = 1;
+      let mcqQuestions = [];
+      let mcqAnswers = {};
+      let lastPytestLog = "";
+
+      function updateHeaderBadges() {
+        const name = document.getElementById("candidate-name").value.trim();
+        const roll = document.getElementById("candidate-roll").value.trim();
+        candidateBadge.textContent = name
+          ? `Candidate: ${name}${roll ? " (" + roll + ")" : ""}`
+          : "Candidate: Not entered";
+
+        const answeredCount = mcqQuestions.filter((q) => Boolean(mcqAnswers[q.id])).length;
+        progressIndicator.textContent = `Section ${activeSectionIndex}/3 \u2022 MCQs ${answeredCount}/20`;
+        document.getElementById("mcq-counter").textContent = `${answeredCount} of 20 answered`;
+      }
+
+      ["candidate-name", "candidate-roll"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateHeaderBadges);
+      });
+
+      function switchSection(secId) {
+        activeSectionIndex = secId === "sec-1" ? 1 : secId === "sec-2" ? 2 : 3;
+        stepButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.sec === secId));
+        sectionPanels.forEach((panel) => panel.classList.toggle("active", panel.id === secId));
+        if (secId === "sec-2") {
+          renderEditorHighlight();
+        }
+        updateHeaderBadges();
+      }
+
+      stepButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          switchSection(btn.dataset.sec);
+          enforceCanonicalRoute();
+        });
+      });
+
+      document.getElementById("go-sec-2-btn").addEventListener("click", () => {
+        switchSection("sec-2");
+      });
+
+      // MutationObserver DOM Integrity Protection
+      const protectedIds = ["exam-timer", "problem-card", "quick-ref-card"];
+      const snapshots = new Map();
+
+      function captureSnapshots() {
+        protectedIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            snapshots.set(id, { html: el.innerHTML, className: el.className });
+          }
+        });
+      }
+      captureSnapshots();
+
+      let integrityObserver = null;
+      function observeProtectedElements() {
+        if (!integrityObserver) return;
+        protectedIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            integrityObserver.observe(el, {
+              childList: true,
+              subtree: true,
+              characterData: true,
+              attributes: true
+            });
+          }
+        });
+      }
+      function withSuspendedIntegrityObserver(fn) {
+        if (integrityObserver) integrityObserver.disconnect();
+        try {
+          fn();
+        } finally {
+          if (integrityObserver) {
+            integrityObserver.takeRecords();
+            observeProtectedElements();
+          }
+        }
+      }
+
+      integrityObserver = new MutationObserver((mutations) => {
+        let tampered = false;
+        withSuspendedIntegrityObserver(() => {
+          mutations.forEach((m) => {
+            const target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+            if (!target) return;
+            const root = protectedIds
+              .map((id) => document.getElementById(id))
+              .find((el) => el && (el === target || el.contains(target)));
+            if (root) {
+              tampered = true;
+              const snap = snapshots.get(root.id);
+              if (snap) {
+                root.innerHTML = snap.html;
+                root.removeAttribute("contenteditable");
+                if (root.id !== "exam-timer") root.className = snap.className;
+              }
+            }
+          });
+        });
+        if (tampered) {
+          telemetryState.dom_tamper_attempts += 1;
+          saveState();
+        }
+      });
+      observeProtectedElements();
+
+      // 45-minute countdown timer
+      const DURATION_MS = 45 * 60 * 1000;
+      let timerEnd = Number(localStorage.getItem("raptee_hv_timer_end_45"));
+      if (!timerEnd || Number.isNaN(timerEnd)) {
+        timerEnd = Date.now() + DURATION_MS;
+        localStorage.setItem("raptee_hv_timer_end_45", String(timerEnd));
+      }
+
+      function updateTimer() {
+        withSuspendedIntegrityObserver(() => {
+          const remaining = Math.max(0, timerEnd - Date.now());
+          const totalSec = Math.floor(remaining / 1000);
+          const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+          const secs = String(totalSec % 60).padStart(2, "0");
+          document.getElementById("timer-display").textContent = `${mins}:${secs}`;
+          const pill = document.getElementById("exam-timer");
+          pill.classList.remove("low", "expired");
+          if (totalSec === 0) pill.classList.add("expired");
+          else if (totalSec <= 300) pill.classList.add("low");
+          snapshots.set("exam-timer", { html: pill.innerHTML, className: pill.className });
+        });
+      }
+      updateTimer();
+      setInterval(updateTimer, 1000);
+
+      // --- SECTION 1: Render 20 MCQs ---
+      function renderMcqs() {
+        const container = document.getElementById("mcq-container");
+        const pillsBox = document.getElementById("mcq-pills");
+        container.innerHTML = "";
+        pillsBox.innerHTML = "";
+
+        let lastCat = "";
+        mcqQuestions.forEach((q, idx) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "q-pill" + (mcqAnswers[q.id] ? " answered" : "");
+          pill.textContent = String(idx + 1);
+          pill.dataset.qid = q.id;
+          pill.addEventListener("click", () => {
+            const target = document.getElementById("mcq-card-" + q.id);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          pillsBox.appendChild(pill);
+
+          if (q.category !== lastCat) {
+            lastCat = q.category;
+            const catH = document.createElement("div");
+            catH.className = "cat-heading";
+            catH.textContent = q.category;
+            container.appendChild(catH);
+          }
+
+          const card = document.createElement("div");
+          card.className = "mcq-card";
+          card.id = "mcq-card-" + q.id;
+
+          const title = document.createElement("p");
+          title.className = "mcq-q-title";
+          title.textContent = `Q${idx + 1}. ${q.question}`;
+          card.appendChild(title);
+
+          q.options.forEach((opt) => {
+            const lbl = document.createElement("label");
+            lbl.className = "mcq-option" + (mcqAnswers[q.id] === opt.id ? " selected" : "");
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `mcq_${q.id}`;
+            radio.value = opt.id;
+            radio.checked = mcqAnswers[q.id] === opt.id;
+            radio.addEventListener("change", () => {
+              mcqAnswers[q.id] = opt.id;
+              card.querySelectorAll(".mcq-option").forEach((el) => el.classList.remove("selected"));
+              lbl.classList.add("selected");
+              pill.classList.add("answered");
+              updateHeaderBadges();
+              saveState();
+            });
+
+            const span = document.createElement("span");
+            span.textContent = opt.text;
+            lbl.appendChild(radio);
+            lbl.appendChild(span);
+            card.appendChild(lbl);
+          });
+
+          container.appendChild(card);
+        });
+        updateHeaderBadges();
+      }
+
+      async function fetchMcqs() {
+        try {
+          const resp = await fetch(`/api/mcqs?session_id=${encodeURIComponent(SESSION_ID)}`);
+          const data = await resp.json();
+          mcqQuestions = data.questions || [];
+          renderMcqs();
+        } catch (err) {
+          document.getElementById("mcq-container").innerHTML =
+            '<div class="card">Unable to load questions. Please refresh the page.</div>';
+        }
+      }
+
+      // --- Light-theme Python Syntax Highlighter ---
+      function escapeHtmlStr(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      const PY_KW = new Set([
+        "import", "from", "as", "def", "class", "return", "if", "elif", "else",
+        "for", "while", "break", "continue", "pass", "with", "try", "except",
+        "finally", "raise", "assert", "in", "not", "and", "or", "is", "lambda",
+        "True", "False", "None", "async", "await", "yield"
+      ]);
+      function highlightPython(code) {
+        const tokenRegex = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b([A-Za-z_][A-Za-z0-9_]*)\b|\b(\d+(?:\.\d+)?)\b/g;
+        let out = "";
+        let lastIdx = 0;
+        let m;
+        while ((m = tokenRegex.exec(code)) !== null) {
+          if (m.index > lastIdx) out += escapeHtmlStr(code.slice(lastIdx, m.index));
+          if (m[1]) out += `<span class="tok-com">${escapeHtmlStr(m[1])}</span>`;
+          else if (m[2]) out += `<span class="tok-str">${escapeHtmlStr(m[2])}</span>`;
+          else if (m[3]) out += PY_KW.has(m[3]) ? `<span class="tok-kw">${escapeHtmlStr(m[3])}</span>` : escapeHtmlStr(m[3]);
+          else if (m[4]) out += `<span class="tok-num">${escapeHtmlStr(m[4])}</span>`;
+          lastIdx = tokenRegex.lastIndex;
+        }
+        if (lastIdx < code.length) out += escapeHtmlStr(code.slice(lastIdx));
+        return out + (code.endsWith("\n") ? " " : "");
+      }
+      function renderEditorHighlight() {
+        const val = codeEditor.value;
+        const lines = val.split("\n").length;
+        let nums = "";
+        for (let i = 1; i <= lines; i++) nums += i + (i < lines ? "\n" : "");
+        lineNumbers.textContent = nums || "1";
+        editorHighlight.innerHTML = highlightPython(val);
+        syncEditorScroll();
+      }
+      function syncEditorScroll() {
+        lineNumbers.scrollTop = codeEditor.scrollTop;
+        editorHighlight.scrollTop = codeEditor.scrollTop;
+        editorHighlight.scrollLeft = codeEditor.scrollLeft;
+      }
+      function updateCursor() {
+        const val = codeEditor.value.slice(0, codeEditor.selectionStart);
+        const lines = val.split("\n");
+        cursorPos.textContent = `Line ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+      }
+      codeEditor.addEventListener("scroll", syncEditorScroll);
+      codeEditor.addEventListener("input", renderEditorHighlight);
+      codeEditor.addEventListener("keyup", updateCursor);
+      codeEditor.addEventListener("click", updateCursor);
+      codeEditor.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = codeEditor.selectionStart;
+          const end = codeEditor.selectionEnd;
+          codeEditor.value = codeEditor.value.slice(0, start) + "    " + codeEditor.value.slice(end);
+          codeEditor.selectionStart = codeEditor.selectionEnd = start + 4;
+          renderEditorHighlight();
+          updateCursor();
+        } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("run-pytest-btn").click();
+        }
+      });
+
+      // --- LocalStorage Auto-Save (every 5s) ---
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            codeEditor.value = STARTER_CODE;
+            renderEditorHighlight();
+            return;
+          }
+          const state = JSON.parse(raw);
+          codeEditor.value = typeof state.code === "string" && state.code.length > 0 ? state.code : STARTER_CODE;
+          fieldIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && state.fields && typeof state.fields[id] === "string") {
+              el.value = state.fields[id];
+            }
+          });
+          if (state.mcqAnswers && typeof state.mcqAnswers === "object") {
+            mcqAnswers = state.mcqAnswers;
+          }
+          if (state.telemetry) {
+            telemetryState.tab_switches = state.telemetry.tab_switches || 0;
+            telemetryState.dom_tamper_attempts = state.telemetry.dom_tamper_attempts || 0;
+            telemetryState.auto_submitted_violation = Boolean(state.telemetry.auto_submitted_violation);
+            telemetryState.violation_events = Array.isArray(state.telemetry.violation_events) ? state.telemetry.violation_events : [];
+            telemetryState.large_pastes = state.telemetry.large_pastes || [];
+            if (state.telemetry.started_at) telemetryState.started_at = state.telemetry.started_at;
+          }
+          if (!IS_AUTOMATION && state.assessmentLocked) {
+            assessmentLocked = true;
+            autoSubmittedRef = state.autoSubmittedRef || "";
+          }
+          if (state.lastPytestLog) {
+            lastPytestLog = state.lastPytestLog;
+            pytestConsole.textContent = lastPytestLog;
+          }
+        } catch (err) {
+          codeEditor.value = STARTER_CODE;
+        }
+        renderEditorHighlight();
+        updateHeaderBadges();
+      }
+
+      function saveState() {
+        const fields = {};
+        fieldIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) fields[id] = el.value;
+        });
+        const payload = {
+          code: codeEditor.value,
+          fields,
+          mcqAnswers,
+          lastPytestLog,
+          telemetry: telemetryState,
+          assessmentLocked,
+          autoSubmittedRef,
+          saved_at: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        autosaveStatus.textContent = `Auto-saved at ${t}`;
+      }
+
+      loadState();
+      fetchMcqs();
+      setInterval(saveState, 5000);
+
+      attachPasteTracker(codeEditor, "code_editor");
+      ["tc-positive", "tc-boundary", "tc-negative", "bug-steps", "bug-expected", "bug-actual"].forEach((id) => {
+        attachPasteTracker(document.getElementById(id), id);
+      });
+
+      // --- SECTION 2: Interactive Booking Form (500ms progressive reveal + seeded city bug) ---
+      const riderPhone = document.getElementById("rider-phone");
+      const phoneLoading = document.getElementById("phone-loading");
+      const progressiveSection = document.getElementById("progressive-section");
+      const rideForm = document.getElementById("test-ride-form");
+      const bookingBanner = document.getElementById("booking-banner");
+      const bookingBannerMsg = document.getElementById("booking-banner-msg");
+      const bookingRef = document.getElementById("booking-ref");
+      const formErrorBanner = document.getElementById("form-error-banner");
+
+      let revealTimer = null;
+      riderPhone.addEventListener("input", () => {
+        const val = riderPhone.value.trim();
+        if (revealTimer) {
+          clearTimeout(revealTimer);
+          revealTimer = null;
+        }
+        if (/^\d{10}$/.test(val)) {
+          if (progressiveSection.classList.contains("hidden")) {
+            phoneLoading.classList.remove("hidden");
+            revealTimer = setTimeout(() => {
+              phoneLoading.classList.add("hidden");
+              progressiveSection.classList.remove("hidden");
+            }, 500);
+          }
+        } else {
+          phoneLoading.classList.add("hidden");
+          progressiveSection.classList.add("hidden");
+        }
+      });
+
+      rideForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        formErrorBanner.classList.add("hidden");
+        bookingBanner.classList.add("hidden");
+
+        const name = document.getElementById("rider-name").value.trim();
+        const phone = document.getElementById("rider-phone").value.trim();
+        const city = document.getElementById("city-select").value;
+        const rideMode = document.getElementById("ride-mode").value;
+
+        if (!name || !/^\d{10}$/.test(phone)) {
+          formErrorBanner.textContent = "Please enter your full name and a valid 10-digit mobile number.";
+          formErrorBanner.classList.remove("hidden");
+          return;
+        }
+
+        try {
+          const resp = await fetch("/api/ui/bookings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name,
+              phone,
+              city,
+              ride_mode: rideMode,
+              session_id: SESSION_ID
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            formErrorBanner.textContent = data.error || "Booking failed.";
+            formErrorBanner.classList.remove("hidden");
+            return;
+          }
+          bookingBannerMsg.textContent = `Booking Confirmed for ${data.name} in ${data.city}!`;
+          bookingRef.textContent = data.booking_id;
+          bookingBanner.classList.remove("hidden");
+        } catch (err) {
+          formErrorBanner.textContent = "Network error while submitting booking.";
+          formErrorBanner.classList.remove("hidden");
+        }
+      });
+
+      // --- SECTION 2: Runner & Reset ---
+      let restorePending = false;
+      let restoreResetTimer = null;
+      const restoreBtn = document.getElementById("restore-template-btn");
+      restoreBtn.addEventListener("click", () => {
+        if (!restorePending) {
+          restorePending = true;
+          restoreBtn.textContent = "Confirm Restore?";
+          restoreResetTimer = setTimeout(() => {
+            restorePending = false;
+            restoreBtn.textContent = "Restore Starter Code";
+          }, 4000);
+          return;
+        }
+        clearTimeout(restoreResetTimer);
+        restorePending = false;
+        restoreBtn.textContent = "Restore Starter Code";
+        codeEditor.value = STARTER_CODE;
+        renderEditorHighlight();
+        saveState();
+      });
+
+      document.getElementById("reset-session-btn").addEventListener("click", async () => {
+        const btn = document.getElementById("reset-session-btn");
+        btn.disabled = true;
+        try {
+          await fetch("/api/reset-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: SESSION_ID })
+          });
+          bookingBanner.classList.add("hidden");
+          runMeta.textContent = "Test data reset.";
+        } catch (err) {
+          runMeta.textContent = "Reset failed.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("run-pytest-btn").addEventListener("click", async () => {
+        const btn = document.getElementById("run-pytest-btn");
+        btn.disabled = true;
+        btn.textContent = "Running pytest...";
+        pytestConsole.textContent = "Executing pytest -v --tb=short in isolated sandbox...\n";
+        runMeta.textContent = "Running...";
+        saveState();
+
+        try {
+          const resp = await fetch("/api/run-tests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: codeEditor.value })
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            pytestConsole.textContent = data.error || "Unable to execute tests.";
+            runMeta.textContent = "Validation error";
+            return;
+          }
+          const combined = [data.stdout || "", data.stderr || ""].filter(Boolean).join("\n");
+          lastPytestLog = combined || "(No console output)";
+          pytestConsole.textContent = lastPytestLog;
+          runMeta.textContent = `Exit code ${data.returncode} \u2022 ${(data.duration_ms / 1000).toFixed(2)}s`;
+          saveState();
+        } catch (err) {
+          pytestConsole.textContent = "Error communicating with test runner server.";
+          runMeta.textContent = "Request failed";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run pytest Console";
+        }
+      });
+
+      // --- SECTION 3: Submission & Proctoring Enforcement ---
+      async function submitAssessmentPayload(isViolationAutoSubmit) {
+        const name = document.getElementById("candidate-name").value.trim() || "Unknown Candidate";
+        const email = document.getElementById("candidate-email").value.trim() || "unknown@proctored.local";
+        const roll = document.getElementById("candidate-roll").value.trim() || "UNKNOWN";
+
+        saveState();
+
+        const taskC = {
+          tc_positive: document.getElementById("tc-positive").value,
+          tc_boundary: document.getElementById("tc-boundary").value,
+          tc_negative: document.getElementById("tc-negative").value,
+          bug_report: {
+            title: document.getElementById("bug-title").value,
+            severity: document.getElementById("bug-severity").value,
+            steps: document.getElementById("bug-steps").value,
+            expected: document.getElementById("bug-expected").value,
+            actual: document.getElementById("bug-actual").value
+          }
+        };
+
+        const telemetryPayload = {
+          tab_switches: telemetryState.tab_switches,
+          dom_tamper_attempts: telemetryState.dom_tamper_attempts,
+          auto_submitted_violation: Boolean(isViolationAutoSubmit),
+          violation_events: telemetryState.violation_events,
+          large_pastes: telemetryState.large_pastes,
+          started_at: telemetryState.started_at,
+          time_remaining_sec: Math.max(0, Math.floor((timerEnd - Date.now()) / 1000))
+        };
+
+        const resp = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: SESSION_ID,
+            candidate_name: name,
+            candidate_email: email,
+            candidate_roll: roll,
+            mcq_answers: mcqAnswers,
+            code: codeEditor.value,
+            pytest_log: lastPytestLog,
+            task_c: taskC,
+            telemetry: telemetryPayload,
+            auto_submitted_violation: Boolean(isViolationAutoSubmit)
+          })
+        });
+        const data = await resp.json();
+        return { ok: resp.ok, data };
+      }
+
+      const submitErrorBanner = document.getElementById("submit-error-banner");
+      const submitConfirmInline = document.getElementById("submit-confirm-inline");
+
+      document.getElementById("final-submit-btn").addEventListener("click", () => {
+        submitErrorBanner.classList.add("hidden");
+        const name = document.getElementById("candidate-name").value.trim();
+        const email = document.getElementById("candidate-email").value.trim();
+        const roll = document.getElementById("candidate-roll").value.trim();
+
+        if (!name || !email || !roll) {
+          submitErrorBanner.textContent = "Please enter your Full Name, Email Address, and Roll Number in the top bar before submitting.";
+          submitErrorBanner.classList.remove("hidden");
+          if (!name) document.getElementById("candidate-name").focus();
+          else if (!email) document.getElementById("candidate-email").focus();
+          else document.getElementById("candidate-roll").focus();
+          return;
+        }
+        submitConfirmInline.classList.remove("hidden");
+      });
+
+      document.getElementById("cancel-submit-btn").addEventListener("click", () => {
+        submitConfirmInline.classList.add("hidden");
+      });
+
+      document.getElementById("confirm-submit-btn").addEventListener("click", async () => {
+        const confirmBtn = document.getElementById("confirm-submit-btn");
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Submitting...";
+        isManualSubmitting = true;
+        submitErrorBanner.classList.add("hidden");
+
+        try {
+          const { ok, data } = await submitAssessmentPayload(false);
+          if (ok) {
+            assessmentLocked = true;
+            saveState();
+            document.getElementById("sec3-q1-card").classList.add("hidden");
+            document.getElementById("sec3-q2-card").classList.add("hidden");
+            document.getElementById("sec3-submit-card").classList.add("hidden");
+            const box = document.getElementById("submit-confirmation");
+            document.getElementById("submit-confirmation-msg").textContent =
+              `Thank you, ${document.getElementById("candidate-name").value.trim()}. Your assessment has been recorded under Submission ID ${data.submission_id} at ${data.submitted_at}.`;
+            box.classList.remove("hidden");
+          } else {
+            submitErrorBanner.textContent = data.error || data.detail || "Submission failed. Please check your inputs and retry.";
+            submitErrorBanner.classList.remove("hidden");
+          }
+        } catch (err) {
+          submitErrorBanner.textContent = "Network error during submission. Please retry.";
+          submitErrorBanner.classList.remove("hidden");
+        } finally {
+          isManualSubmitting = false;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Confirm & Submit";
+          submitConfirmInline.classList.add("hidden");
+        }
+      });
+
+      // --- Fullscreen Proctoring & Strict Tab-Switch Lockout (Skipped for headless automation) ---
+      const entryOverlay = document.getElementById("proctor-entry-overlay");
+      const warningModal = document.getElementById("proctor-warning-modal");
+      const lockedModal = document.getElementById("proctor-locked-modal");
+
+      function showLockedScreen(subId) {
+        setWorkspaceBlurred(true);
+        lockAssessmentInputs();
+        warningModal.classList.add("hidden");
+        entryOverlay.classList.add("hidden");
+        lockedModal.classList.remove("hidden");
+        if (subId) {
+          document.getElementById("proctor-locked-subid").textContent = `Auto-submitted Reference ID: ${subId}`;
+        }
+      }
+
+      async function handleProctorViolation(reason) {
+        if (IS_AUTOMATION || !examStarted || assessmentLocked || isRequestingFullscreen || isManualSubmitting) {
+          return;
+        }
+        const now = Date.now();
+        if (now - lastViolationAt < 1000) return;
+        lastViolationAt = now;
+
+        telemetryState.tab_switches += 1;
+        telemetryState.violation_events.push({
+          count: telemetryState.tab_switches,
+          reason,
+          at: new Date().toISOString()
+        });
+
+        if (telemetryState.tab_switches >= 3) {
+          assessmentLocked = true;
+          telemetryState.auto_submitted_violation = true;
+          saveState();
+          showLockedScreen("");
+          try {
+            const { ok, data } = await submitAssessmentPayload(true);
+            if (ok && data.submission_id) {
+              autoSubmittedRef = data.submission_id;
+              saveState();
+              showLockedScreen(data.submission_id);
+            }
+          } catch (err) {
+            document.getElementById("proctor-locked-subid").textContent = "Auto-submit network error; contact invigilator.";
+          }
+          return;
+        }
+
+        saveState();
+        setWorkspaceBlurred(true);
+        document.getElementById("proctor-warning-text").textContent =
+          `Proctoring Violation (${telemetryState.tab_switches} of 3): You switched away from the assessment tab or exited fullscreen. This incident has been logged. A 3rd violation will automatically lock and submit your assessment.`;
+        warningModal.classList.remove("hidden");
+      }
+
+      // Logo SVG fallback (CSP-safe without inline onerror)
+      const logoImg = document.getElementById("entry-logo-img");
+      const logoSvg = document.getElementById("entry-logo-svg");
+      const wmImg = document.getElementById("entry-watermark-img");
+      const wmSvg = document.getElementById("entry-watermark-svg");
+      if (logoImg && logoSvg) {
+        logoImg.addEventListener("error", () => {
+          logoImg.classList.add("hidden");
+          logoSvg.classList.remove("hidden");
+        });
+      }
+      if (wmImg && wmSvg) {
+        wmImg.addEventListener("error", () => {
+          wmImg.classList.add("hidden");
+          wmSvg.classList.remove("hidden");
+        });
+      }
+
+      const entryNameEl = document.getElementById("entry-name");
+      const entryEmailEl = document.getElementById("entry-email");
+      const entryRollEl = document.getElementById("entry-roll");
+      const entryAgreeEl = document.getElementById("entry-agree-checkbox");
+      const startProctoredBtn = document.getElementById("start-proctored-btn");
+
+      function validateEntryGate() {
+        const n = entryNameEl.value.trim();
+        const em = entryEmailEl.value.trim();
+        const r = entryRollEl.value.trim();
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+        startProctoredBtn.disabled = !(n.length > 0 && emailOk && r.length > 0 && entryAgreeEl.checked);
+      }
+
+      if (!IS_AUTOMATION) {
+        if (assessmentLocked) {
+          showLockedScreen(autoSubmittedRef);
+        } else {
+          entryNameEl.value = document.getElementById("candidate-name").value;
+          entryEmailEl.value = document.getElementById("candidate-email").value;
+          entryRollEl.value = document.getElementById("candidate-roll").value;
+          validateEntryGate();
+          setWorkspaceBlurred(true);
+          entryOverlay.classList.remove("hidden");
+        }
+
+        [entryNameEl, entryEmailEl, entryRollEl].forEach((el) => el.addEventListener("input", validateEntryGate));
+        entryAgreeEl.addEventListener("change", validateEntryGate);
+
+        startProctoredBtn.addEventListener("click", async () => {
+          const eName = entryNameEl.value.trim();
+          const eEmail = entryEmailEl.value.trim();
+          const eRoll = entryRollEl.value.trim();
+          const errBox = document.getElementById("entry-error");
+
+          if (!eName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eEmail) || !eRoll || !entryAgreeEl.checked) {
+            errBox.textContent = "Please complete Full Name, College Email Address, Roll Number, and accept the Assessment Guidelines.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+          errBox.classList.add("hidden");
+
+          document.getElementById("candidate-name").value = eName;
+          document.getElementById("candidate-email").value = eEmail;
+          document.getElementById("candidate-roll").value = eRoll;
+          updateHeaderBadges();
+          saveState();
+
+          isRequestingFullscreen = true;
+          try {
+            if (document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            }
+          } catch (err) {
+            // Continue even if browser blocks fullscreen gesture in a constrained environment
+          }
+          examStarted = true;
+          entryOverlay.classList.add("hidden");
+          setWorkspaceBlurred(false);
+          setTimeout(() => {
+            isRequestingFullscreen = false;
+          }, 500);
+        });
+
+        document.getElementById("return-fullscreen-btn").addEventListener("click", async () => {
+          isRequestingFullscreen = true;
+          try {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+            }
+          } catch (err) {
+            // Ignore rejection
+          }
+          warningModal.classList.add("hidden");
+          setWorkspaceBlurred(false);
+          setTimeout(() => {
+            isRequestingFullscreen = false;
+          }, 500);
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) handleProctorViolation("tab_hidden");
+        });
+        window.addEventListener("blur", () => {
+          handleProctorViolation("window_blur");
+        });
+        document.addEventListener("fullscreenchange", () => {
+          if (examStarted && !document.fullscreenElement && !isRequestingFullscreen) {
+            handleProctorViolation("fullscreen_exit");
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

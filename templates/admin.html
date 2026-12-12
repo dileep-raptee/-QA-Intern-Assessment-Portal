@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raptee.HV — Evaluator Dashboard &amp; Answer Key</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --muted: #64748B;
+      --accent: #047857;
+      --accent-hover: #065F46;
+      --accent-soft: #ECFDF5;
+      --accent-border: #A7F3D0;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+      --warn-text: #92400E;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #991B1B;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; font-size: 13.5px; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .badge-admin {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .tabbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .container { max-width: 1380px; margin: 0 auto; padding: 22px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      padding: 7px 13px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg); }
+    tr:hover td { background: var(--bg); }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      margin: 0 4px 4px 0;
+    }
+    .tag-ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .tag-bad { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 11px 13px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      margin: 4px 0 0 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    input, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .modal-body {
+      max-width: 1160px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="badge-admin">EVALUATOR ONLY</span>
+      <div>
+        <strong style="font-size:15.5px;">Raptee.HV — QA Intern Assessment Dashboard</strong>
+        <div style="font-size:12px; color:var(--muted);">Auto-graded MCQs (/20) + AST Coding Signals (/20) + QA Scenario (/10) = Total /50</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button id="run-ref-btn" class="btn" type="button">Run Reference Check</button>
+      <button id="refresh-btn" class="btn" type="button">Refresh</button>
+      <a id="export-link" class="btn btn-primary" href="/api/admin/export?key=raptee2026">Export Shortlist CSV</a>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-panel="submissions-panel" type="button">Candidate Shortlist &amp; Grading</button>
+    <button class="tab-btn" data-panel="answer-key-panel" type="button">Complete Answer Key &amp; Reference Solution</button>
+  </nav>
+
+  <main class="container">
+    <div id="ref-check-card" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="margin:0;">Reference Solution Verification (<code>reference_solution_tests.py</code>)</h3>
+        <button id="close-ref-btn" class="btn" type="button">Dismiss</button>
+      </div>
+      <pre id="ref-check-output"></pre>
+    </div>
+
+    <section id="submissions-panel" class="panel active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="margin:0;">Submitted Candidates (<span id="sub-count">0</span>)</h3>
+          <span style="font-size:12px; color:var(--muted);">Saved in SQLite + <code>submissions/*.py</code> &amp; <code>submissions/*.json</code></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Time</th>
+                <th>Candidate</th>
+                <th>MCQ (/20)</th>
+                <th>AST Code Signals</th>
+                <th>Similarity (&gt;85%)</th>
+                <th>Integrity</th>
+                <th>Total (/50)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="submissions-tbody">
+              <tr><td colspan="8" style="color:var(--muted);">Loading submissions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="answer-key-panel" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0;">Section 1 — 20 Technical MCQs Answer Key</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Category</th>
+                <th>Question</th>
+                <th>Correct Option &amp; Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="key-mcq-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Section 2 — Reference Solution (<code>reference_solution_tests.py</code>)</h3>
+        <pre id="key-ref-solution">Loading...</pre>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Complete Rubric (<code>ANSWER_KEY.md</code>)</h3>
+        <pre id="key-answer-md">Loading...</pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h2 id="modal-title" style="margin:0;">Submission Details</h2>
+          <div id="modal-sub" style="font-size:12.5px; color:var(--muted);"></div>
+        </div>
+        <button id="close-modal-btn" class="btn" type="button">Close</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card" style="margin:0;">
+          <h4 style="margin-top:0;">Auto-Graded MCQs</h4>
+          <div id="modal-mcq-summary" style="font-size:13px;"></div>
+        </div>
+        <div class="card" style="margin:0;">
+          <h4 style="margin-top:0;">AST &amp; Similarity</h4>
+          <div id="modal-ast" style="font-size:13px;"></div>
+        </div>
+        <div class="card" style="margin:0;">
+          <h4 style="margin-top:0;">Integrity Telemetry</h4>
+          <div id="modal-telemetry" style="font-size:13px;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <h4>Candidate Python Code (<code>test_assessment.py</code>)</h4>
+          <pre id="modal-code"></pre>
+        </div>
+        <div>
+          <h4>Latest Raw <code>pytest</code> Console Output</h4>
+          <pre id="modal-log"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0;">Section 3 — Test Cases &amp; Defect Report</h4>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div><strong>1. Positive:</strong><pre id="tc-view-pos"></pre></div>
+          <div><strong>2. Boundary:</strong><pre id="tc-view-bnd"></pre></div>
+          <div><strong>3. Negative:</strong><pre id="tc-view-neg"></pre></div>
+        </div>
+        <div>
+          <strong>Defect Report:</strong> <span id="bug-view-title"></span> <em id="bug-view-sev"></em>
+          <div class="grid-3" style="margin-top:8px;">
+            <div><strong>Steps:</strong><pre id="bug-view-steps"></pre></div>
+            <div><strong>Expected:</strong><pre id="bug-view-exp"></pre></div>
+            <div><strong>Actual:</strong><pre id="bug-view-act"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h4 style="margin-top:0;">Evaluator Grading</h4>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label for="grade-mcq-readonly">Section 1: MCQ Score (/20, Auto)</label>
+            <input type="text" id="grade-mcq-readonly" readonly style="background:var(--bg);" />
+          </div>
+          <div>
+            <label for="grade-coding">Section 2: Coding Score (/20)</label>
+            <input type="number" step="0.5" min="0" max="20" id="grade-coding" placeholder="0 - 20" />
+          </div>
+          <div>
+            <label for="grade-qa">Section 3: QA Scenario Score (/10)</label>
+            <input type="number" step="0.5" min="0" max="10" id="grade-qa" placeholder="0 - 10" />
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="grade-notes">Evaluator Notes</label>
+          <textarea id="grade-notes" rows="3" placeholder="Observations, interview follow-ups..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="grade-status" style="font-size:13px; color:var(--accent);"></span>
+          <button id="save-grade-btn" class="btn btn-primary" type="button">Save Evaluation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const ADMIN_KEY = params.get("key") || "raptee2026";
+      let submissions = [];
+      let activeSubmissionId = null;
+
+      document.getElementById("export-link").href = `/api/admin/export?key=${encodeURIComponent(ADMIN_KEY)}`;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.panel).classList.add("active");
+        });
+      });
+
+      function makeTag(text, cls) {
+        const span = document.createElement("span");
+        span.className = `tag ${cls}`;
+        span.textContent = text;
+        return span;
+      }
+
+      async function loadAnswerKey() {
+        const resp = await fetch(`/api/admin/answer-key?key=${encodeURIComponent(ADMIN_KEY)}`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        const tbody = document.getElementById("key-mcq-tbody");
+        tbody.innerHTML = "";
+        (data.mcq_key || []).forEach((q, idx) => {
+          const tr = document.createElement("tr");
+          const td1 = document.createElement("td"); td1.textContent = `Q${idx + 1}`;
+          const td2 = document.createElement("td"); td2.textContent = q.category;
+          const td3 = document.createElement("td"); td3.textContent = q.question;
+          const td4 = document.createElement("td");
+          const strong = document.createElement("strong");
+          strong.textContent = q.correct_option;
+          td4.appendChild(strong);
+          td4.appendChild(document.createElement("br"));
+          const small = document.createElement("small");
+          small.style.color = "var(--text-secondary)";
+          small.textContent = q.explanation;
+          td4.appendChild(small);
+          tr.append(td1, td2, td3, td4);
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("key-ref-solution").textContent = data.reference_solution || "";
+        document.getElementById("key-answer-md").textContent = data.answer_key_markdown || "";
+      }
+
+      async function loadSubmissions() {
+        const resp = await fetch(`/api/admin/submissions?key=${encodeURIComponent(ADMIN_KEY)}`);
+        const data = await resp.json();
+        submissions = data.submissions || [];
+        document.getElementById("sub-count").textContent = submissions.length;
+        renderTable();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("submissions-tbody");
+        tbody.innerHTML = "";
+        if (!submissions.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 8;
+          td.style.color = "var(--muted)";
+          td.textContent = "No candidate submissions yet.";
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        submissions.forEach((s) => {
+          const ast = s.ast_report || {};
+          const tel = s.telemetry || {};
+          const sim = s.similarity_flags || [];
+          const tr = document.createElement("tr");
+
+          const tdId = document.createElement("td");
+          const codeId = document.createElement("code");
+          codeId.textContent = s.submission_id;
+          tdId.appendChild(codeId);
+          tdId.appendChild(document.createElement("br"));
+          const smTime = document.createElement("small");
+          smTime.style.color = "var(--muted)";
+          smTime.textContent = s.submitted_at;
+          tdId.appendChild(smTime);
+
+          const tdCand = document.createElement("td");
+          const stName = document.createElement("strong");
+          stName.textContent = s.candidate_name;
+          tdCand.appendChild(stName);
+          tdCand.appendChild(document.createElement("br"));
+          const smMeta = document.createElement("small");
+          smMeta.style.color = "var(--muted)";
+          smMeta.textContent = `${s.candidate_email}${s.candidate_roll ? " | Roll: " + s.candidate_roll : ""}`;
+          tdCand.appendChild(smMeta);
+
+          const tdMcq = document.createElement("td");
+          tdMcq.appendChild(makeTag(`${s.mcq_score} / 20`, s.mcq_score >= 12 ? "tag-ok" : "tag-warn"));
+
+          const tdAst = document.createElement("td");
+          tdAst.appendChild(makeTag(`${ast.assertions_count || 0} asserts`, (ast.assertions_count || 0) >= 3 ? "tag-ok" : "tag-warn"));
+          tdAst.appendChild(makeTag(ast.explicit_waits ? "Explicit wait" : "No wait", ast.explicit_waits ? "tag-ok" : "tag-warn"));
+          if (ast.time_sleep_warning) {
+            tdAst.appendChild(makeTag(`time.sleep (${ast.time_sleep_count})`, "tag-bad"));
+          }
+
+          const tdSim = document.createElement("td");
+          if (sim.length > 0) {
+            sim.forEach((m) => tdSim.appendChild(makeTag(`${m.peer_submission_id} (${m.similarity_pct}%)`, "tag-bad")));
+          } else {
+            tdSim.appendChild(makeTag("Unique", "tag-ok"));
+          }
+
+          const tdInt = document.createElement("td");
+          const tabs = tel.tab_switches || 0;
+          const autoLocked = Boolean(tel.auto_submitted_violation) || tabs >= 3;
+          const tampers = tel.dom_tamper_attempts || 0;
+          const pastes = (tel.large_pastes || []).length;
+          const events = Array.isArray(tel.violation_events) ? tel.violation_events : [];
+
+          if (autoLocked) {
+            tdInt.appendChild(makeTag(`Auto-Locked (${tabs}+ switches)`, "tag-bad"));
+            tdInt.appendChild(makeTag("PROCTORING_AUTO_LOCK", "tag-bad"));
+          } else if (tabs >= 1) {
+            tdInt.appendChild(makeTag(`Warned (${tabs} ${tabs === 1 ? "switch" : "switches"})`, "tag-warn"));
+          } else {
+            tdInt.appendChild(makeTag("Clean (0 switches)", "tag-ok"));
+          }
+          if (tampers > 0) tdInt.appendChild(makeTag(`${tampers} tamper`, "tag-bad"));
+          if (pastes > 0) tdInt.appendChild(makeTag(`${pastes} paste`, "tag-warn"));
+          if (events.length > 0) {
+            tdInt.appendChild(document.createElement("br"));
+            const evSmall = document.createElement("small");
+            evSmall.style.color = "var(--muted)";
+            evSmall.textContent = events.map((ev) => `${ev.reason || "violation"} @ ${ev.at}`).join(" | ");
+            tdInt.appendChild(evSmall);
+          }
+
+          const tdTotal = document.createElement("td");
+          const strongTotal = document.createElement("strong");
+          strongTotal.textContent = `${s.total_score} / 50`;
+          tdTotal.appendChild(strongTotal);
+          tdTotal.appendChild(document.createElement("br"));
+          const smBreak = document.createElement("small");
+          smBreak.style.color = "var(--muted)";
+          smBreak.textContent = `C:${s.coding_score ?? "-"} | QA:${s.qa_score ?? "-"}`;
+          tdTotal.appendChild(smBreak);
+
+          const tdAct = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.className = "btn btn-primary";
+          btn.type = "button";
+          btn.textContent = "Review";
+          btn.addEventListener("click", () => openModal(s.submission_id));
+          tdAct.appendChild(btn);
+
+          tr.append(tdId, tdCand, tdMcq, tdAst, tdSim, tdInt, tdTotal, tdAct);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openModal(subId) {
+        const s = submissions.find((x) => x.submission_id === subId);
+        if (!s) return;
+        activeSubmissionId = subId;
+
+        document.getElementById("modal-title").textContent = `${s.candidate_name} (${s.submission_id})`;
+        document.getElementById("modal-sub").textContent = `${s.candidate_email} | Roll: ${s.candidate_roll || "N/A"} | Submitted: ${s.submitted_at}`;
+
+        const mcqBox = document.getElementById("modal-mcq-summary");
+        mcqBox.innerHTML = "";
+        const mcqScoreDiv = document.createElement("div");
+        mcqScoreDiv.innerHTML = `<strong>Score:</strong> ${s.mcq_score} / 20`;
+        mcqBox.appendChild(mcqScoreDiv);
+        const wrongList = Object.entries(s.mcq_breakdown || {})
+          .filter(([, v]) => !v.is_correct)
+          .map(([k]) => k);
+        const wrongDiv = document.createElement("div");
+        wrongDiv.style.color = "var(--muted)";
+        wrongDiv.textContent = wrongList.length ? `Missed: ${wrongList.join(", ")}` : "All 20 MCQs correct!";
+        mcqBox.appendChild(wrongDiv);
+
+        const ast = s.ast_report || {};
+        const sim = s.similarity_flags || [];
+        const astBox = document.getElementById("modal-ast");
+        astBox.innerHTML = "";
+        [
+          `Syntax Valid: ${ast.syntax_valid}`,
+          `Assertions Count: ${ast.assertions_count || 0}`,
+          `Explicit Waits: ${ast.explicit_waits ? "Yes" : "No"}`,
+          `time.sleep() Warning: ${ast.time_sleep_warning ? "YES (" + ast.time_sleep_count + ")" : "None"}`,
+          `Implemented: ${(ast.implemented_functions || []).join(", ") || "None"}`,
+          `Similarity (>85%): ${sim.length ? sim.map((m) => `${m.peer_submission_id} (${m.similarity_pct}%)`).join(", ") : "None"}`
+        ].forEach((line) => {
+          const d = document.createElement("div");
+          d.textContent = line;
+          astBox.appendChild(d);
+        });
+
+        const t = s.telemetry || {};
+        const telEl = document.getElementById("modal-telemetry");
+        telEl.innerHTML = "";
+        const tabsCount = t.tab_switches ?? 0;
+        const isLocked = Boolean(t.auto_submitted_violation) || tabsCount >= 3;
+        [
+          `Proctoring Status: ${isLocked ? `Auto-Locked (${tabsCount}+ switches) [PROCTORING_AUTO_LOCK]` : tabsCount >= 1 ? `Warned (${tabsCount} switches)` : "Clean (0 switches)"}`,
+          `Auto-Submitted on Violation: ${t.auto_submitted_violation ? "Yes (PROCTORING_AUTO_LOCK)" : "No"}`,
+          `DOM Tamper Attempts: ${t.dom_tamper_attempts ?? 0}`,
+          `Time Remaining: ${t.time_remaining_sec ?? "?"}s`,
+          `Large Pastes (>150 chars): ${(t.large_pastes || []).length}`
+        ].forEach((line) => {
+          const d = document.createElement("div");
+          d.textContent = line;
+          telEl.appendChild(d);
+        });
+        const events = Array.isArray(t.violation_events) ? t.violation_events : [];
+        if (events.length > 0) {
+          const ul = document.createElement("ul");
+          ul.style.margin = "6px 0 0 18px";
+          ul.style.padding = "0";
+          events.forEach((ev) => {
+            const li = document.createElement("li");
+            li.textContent = `#${ev.count || "?"} (${ev.reason || "switch"}) at ${ev.at || ""}`;
+            ul.appendChild(li);
+          });
+          telEl.appendChild(ul);
+        }
+
+        document.getElementById("modal-code").textContent = s.code || "";
+        document.getElementById("modal-log").textContent = s.pytest_log || "(No pytest run logged)";
+
+        const tc = s.task_c || {};
+        const br = tc.bug_report || {};
+        document.getElementById("tc-view-pos").textContent = tc.tc_positive || "";
+        document.getElementById("tc-view-bnd").textContent = tc.tc_boundary || "";
+        document.getElementById("tc-view-neg").textContent = tc.tc_negative || "";
+        document.getElementById("bug-view-title").textContent = br.title || "(Untitled)";
+        document.getElementById("bug-view-sev").textContent = br.severity ? `[${br.severity}]` : "";
+        document.getElementById("bug-view-steps").textContent = br.steps || "";
+        document.getElementById("bug-view-exp").textContent = br.expected || "";
+        document.getElementById("bug-view-act").textContent = br.actual || "";
+
+        document.getElementById("grade-mcq-readonly").value = `${s.mcq_score} / 20`;
+        document.getElementById("grade-coding").value = s.coding_score ?? "";
+        document.getElementById("grade-qa").value = s.qa_score ?? "";
+        document.getElementById("grade-notes").value = s.evaluator_notes || "";
+        document.getElementById("grade-status").textContent = "";
+
+        document.getElementById("detail-modal").classList.remove("hidden");
+      }
+
+      document.getElementById("close-modal-btn").addEventListener("click", () => {
+        document.getElementById("detail-modal").classList.add("hidden");
+      });
+
+      document.getElementById("save-grade-btn").addEventListener("click", async () => {
+        if (!activeSubmissionId) return;
+        const parseNum = (id) => {
+          const v = document.getElementById(id).value;
+          return v === "" ? null : Number(v);
+        };
+        const resp = await fetch(`/api/admin/grade?key=${encodeURIComponent(ADMIN_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            submission_id: activeSubmissionId,
+            coding_score: parseNum("grade-coding"),
+            qa_score: parseNum("grade-qa"),
+            notes: document.getElementById("grade-notes").value
+          })
+        });
+        if (resp.ok) {
+          document.getElementById("grade-status").textContent = "Saved!";
+          await loadSubmissions();
+        } else {
+          document.getElementById("grade-status").textContent = "Save failed.";
+        }
+      });
+
+      document.getElementById("run-ref-btn").addEventListener("click", async () => {
+        const btn = document.getElementById("run-ref-btn");
+        const card = document.getElementById("ref-check-card");
+        const out = document.getElementById("ref-check-output");
+        btn.disabled = true;
+        btn.textContent = "Running Reference Check...";
+        card.classList.remove("hidden");
+        out.textContent = "Executing reference_solution_tests.py against live server...";
+        try {
+          const resp = await fetch(`/api/admin/run-reference?key=${encodeURIComponent(ADMIN_KEY)}`, {
+            method: "POST"
+          });
+          const data = await resp.json();
+          out.textContent = [data.stdout || "", data.stderr || ""].filter(Boolean).join("\n") +
+            `\n[Exit code: ${data.returncode} | Duration: ${(data.duration_ms / 1000).toFixed(2)}s]`;
+        } catch (err) {
+          out.textContent = "Reference check failed to communicate with server.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run Reference Check";
+        }
+      });
+
+      document.getElementById("close-ref-btn").addEventListener("click", () => {
+        document.getElementById("ref-check-card").classList.add("hidden");
+      });
+
+      document.getElementById("refresh-btn").addEventListener("click", loadSubmissions);
+      loadAnswerKey();
+      loadSubmissions();
+    })();
+  </script>
+</body>
+</html>
