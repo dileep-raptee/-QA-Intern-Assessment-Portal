@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!app.py
+!mcq_bank.py
+!reference_solution_tests.py
+!ANSWER_KEY.md
+!templates/
+!templates/**
+!static/
+!static/**

@@ -168,7 +168,7 @@
     <div style="display:flex; flex-wrap:wrap; gap:8px;">
       <button id="run-ref-btn" class="btn" type="button">Run Reference Check</button>
       <button id="refresh-btn" class="btn" type="button">Refresh</button>
-      <a id="export-link" class="btn btn-primary" href="/api/admin/export?key=raptee2026">Export Shortlist CSV</a>
+      <a id="export-link" class="btn btn-primary" href="/api/admin/export">Export Shortlist CSV</a>
     </div>
   </header>
 
@@ -328,11 +328,11 @@
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
-      const ADMIN_KEY = params.get("key") || "raptee2026";
+      const adminQuery = params.has("key") ? "?" + new URLSearchParams({key: params.get("key")}) : "";
       let submissions = [];
       let activeSubmissionId = null;
 
-      document.getElementById("export-link").href = `/api/admin/export?key=${encodeURIComponent(ADMIN_KEY)}`;
+      document.getElementById("export-link").href = `/api/admin/export${adminQuery}`;
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -351,7 +351,7 @@
       }
 
       async function loadAnswerKey() {
-        const resp = await fetch(`/api/admin/answer-key?key=${encodeURIComponent(ADMIN_KEY)}`);
+        const resp = await fetch(`/api/admin/answer-key${adminQuery}`);
         if (!resp.ok) return;
         const data = await resp.json();
 
@@ -380,7 +380,7 @@
       }
 
       async function loadSubmissions() {
-        const resp = await fetch(`/api/admin/submissions?key=${encodeURIComponent(ADMIN_KEY)}`);
+        const resp = await fetch(`/api/admin/submissions${adminQuery}`);
         const data = await resp.json();
         submissions = data.submissions || [];
         document.getElementById("sub-count").textContent = submissions.length;
@@ -592,7 +592,7 @@
           const v = document.getElementById(id).value;
           return v === "" ? null : Number(v);
         };
-        const resp = await fetch(`/api/admin/grade?key=${encodeURIComponent(ADMIN_KEY)}`, {
+        const resp = await fetch(`/api/admin/grade${adminQuery}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -619,7 +619,7 @@
         card.classList.remove("hidden");
         out.textContent = "Executing reference_solution_tests.py against live server...";
         try {
-          const resp = await fetch(`/api/admin/run-reference?key=${encodeURIComponent(ADMIN_KEY)}`, {
+          const resp = await fetch(`/api/admin/run-reference${adminQuery}`, {
             method: "POST"
           });
           const data = await resp.json();

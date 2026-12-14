@@ -1,4 +1,5 @@
 import argparse
+import secrets
 import asyncio
 import csv
 import datetime
@@ -25,9 +26,10 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -41,8 +43,9 @@ from mcq_bank import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "qa_portal.db"
-SUBMISSIONS_DIR = BASE_DIR / "submissions"
+DATA_DIR = Path(os.environ.get("QA_DATA_DIR", BASE_DIR))
+DB_PATH = DATA_DIR / "qa_portal.db"
+SUBMISSIONS_DIR = DATA_DIR / "submissions"
 TEMPLATES_DIR = BASE_DIR / "templates"
 STATIC_DIR = BASE_DIR / "static"
 CERT_PATH = BASE_DIR / "cert.pem"
@@ -64,7 +67,8 @@ app = FastAPI(title="Raptee.HV QA Intern Assessment Portal", docs_url=None, redo
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # Concurrency & transient state guards
-RUN_SEMAPHORE = asyncio.Semaphore(2)
+ISOLATED_TESTS = os.environ.get("QA_TEST_MODE") == "isolated"
+RUN_SEMAPHORE = asyncio.Semaphore(1 if ISOLATED_TESTS else 2)
 OTA_LOCK = threading.Lock()
 OTA_STATE: Dict[str, Dict[str, Any]] = {}
 OTA_WINDOW_SECONDS = 8.0
@@ -103,8 +107,8 @@ class _PayloadTooLargeError(Exception):
 
 
 class SecurityAndSizeLimitMiddleware:
-    def __init__(self, asgi_app):
-        self.app = asgi_app
+    def __init__(self, app):
+        self.app = app
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -570,8 +574,22 @@ async def serve_portal():
     return HTMLResponse(content)
 
 
+def admin_access(
+    key: Optional[str] = Query(default=None),
+    credentials: Optional[HTTPBasicCredentials] = Depends(HTTPBasic(auto_error=False)),
+):
+    password = os.environ.get("QA_ADMIN_PASSWORD")
+    if password is None:
+        return key
+    if credentials and credentials.username == "admin" and secrets.compare_digest(
+        credentials.password.encode(), password.encode()
+    ):
+        return ADMIN_KEY
+    raise HTTPException(401, "Administrator sign-in required", headers={"WWW-Authenticate": 'Basic realm="QA Portal"'})
+
+
 @app.get("/admin", response_class=HTMLResponse)
-async def serve_admin(key: Optional[str] = Query(default=None)):
+async def serve_admin(key: Optional[str] = Depends(admin_access)):
     if key != ADMIN_KEY:
         return RedirectResponse(url="/", status_code=302)
     admin_path = TEMPLATES_DIR / "admin.html"
@@ -836,6 +854,16 @@ def _kill_process_tree(proc: subprocess.Popen) -> None:
 
 
 def _run_pytest_sync(code: str, filename: str = "test_assessment.py") -> Dict[str, Any]:
+    if os.environ.get("QA_TEST_MODE") == "target":
+        raise HTTPException(403, "Test execution unavailable on the exercise target")
+    if ISOLATED_TESTS:
+        result = subprocess.run(
+            ["sudo", "-n", "/usr/local/sbin/qa-isolated-test"],
+            input=code, capture_output=True, text=True, encoding="utf-8", timeout=100,
+        )
+        if result.returncode:
+            raise HTTPException(503, "Test worker unavailable")
+        return json.loads(result.stdout)
     start = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="qa_run_") as tmpdir:
         tmp_path = Path(tmpdir)
@@ -1062,7 +1090,7 @@ def _verify_admin_key(key: Optional[str]) -> None:
 
 
 @app.get("/api/admin/answer-key")
-async def admin_answer_key(key: Optional[str] = Query(default=None)):
+async def admin_answer_key(key: Optional[str] = Depends(admin_access)):
     _verify_admin_key(key)
     ref_code = REFERENCE_TEST_FILE.read_text(encoding="utf-8") if REFERENCE_TEST_FILE.exists() else ""
     answer_md = ANSWER_KEY_MD.read_text(encoding="utf-8") if ANSWER_KEY_MD.exists() else ""
@@ -1086,7 +1114,7 @@ async def admin_answer_key(key: Optional[str] = Query(default=None)):
 
 
 @app.post("/api/admin/run-reference")
-async def admin_run_reference(key: Optional[str] = Query(default=None)):
+async def admin_run_reference(key: Optional[str] = Depends(admin_access)):
     _verify_admin_key(key)
     if not REFERENCE_TEST_FILE.exists():
         raise HTTPException(status_code=404, detail="reference_solution_tests.py not found")
@@ -1097,7 +1125,7 @@ async def admin_run_reference(key: Optional[str] = Query(default=None)):
 
 
 @app.get("/api/admin/submissions")
-async def admin_list_submissions(key: Optional[str] = Query(default=None)):
+async def admin_list_submissions(key: Optional[str] = Depends(admin_access)):
     _verify_admin_key(key)
     conn = get_db()
     try:
@@ -1154,7 +1182,7 @@ async def admin_list_submissions(key: Optional[str] = Query(default=None)):
 @app.post("/api/admin/grade")
 async def admin_save_grade(
     payload: AdminGradeRequest,
-    key: Optional[str] = Query(default=None),
+    key: Optional[str] = Depends(admin_access),
 ):
     _verify_admin_key(key)
     try:
@@ -1201,7 +1229,7 @@ async def admin_save_grade(
 
 
 @app.get("/api/admin/export")
-async def admin_export_csv(key: Optional[str] = Query(default=None)):
+async def admin_export_csv(key: Optional[str] = Depends(admin_access)):
     _verify_admin_key(key)
     conn = get_db()
     try:
